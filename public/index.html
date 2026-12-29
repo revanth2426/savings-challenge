@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>365-Day Savings Challenge — Save ₹66,795 in a Year</title>
+<meta name="description" content="Save ₹1 on day 1, growing daily to ₹365 — ₹66,795 in a year. Join with friends and watch the leaderboard.">
+<meta name="theme-color" content="#0b1020">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<header class="top">
+  <div class="brand">💰 365-Day Savings Challenge</div>
+  <div class="tag">₹1 → ₹365 · <b>₹66,795</b> in a year</div>
+</header>
+
+<main>
+  <div id="toast" role="status"></div>
+
+  <!-- Invite (always visible, link always included) -->
+  <section class="card invite">
+    <h2>📨 Invite friends</h2>
+    <p class="muted">Send this link — friends join with just their name, and everyone sees the leaderboard.</p>
+    <div class="linkrow">
+      <input id="siteLink" readonly aria-label="Challenge link">
+      <button id="copyLinkBtn" class="btn small">Copy link</button>
+    </div>
+    <div class="row wrap">
+      <button id="copyInviteBtn" class="btn small">Copy invite message</button>
+      <a id="whatsappBtn" class="btn small wa" target="_blank" rel="noopener">Share on WhatsApp</a>
+      <button id="shareBtn" class="btn small ghost">Share…</button>
+    </div>
+  </section>
+
+  <!-- Join -->
+  <section id="joinCard" class="card hidden">
+    <h2>Join the challenge</h2>
+    <p class="muted">No account, no password. Your tracker is protected by a private key saved on this device — save your recovery key after joining so you can rejoin on a new phone.</p>
+    <label>Your name <input id="joinName" maxlength="40" placeholder="e.g. Revanth" autocomplete="name"></label>
+    <div class="grid2">
+      <label>Plan
+        <select id="joinMode">
+          <option value="classic">Classic — ₹1 growing to ₹365</option>
+          <option value="reverse">Reverse — ₹365 down to ₹1 (easy December)</option>
+        </select>
+      </label>
+      <label>Multiplier
+        <select id="joinMult">
+          <option value="1">1× — ₹66,795</option><option value="2">2× — ₹1,33,590</option>
+          <option value="5">5× — ₹3,33,975</option><option value="10">10× — ₹6,67,950</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </label>
+    </div>
+    <label id="customMultWrap" class="hidden">Custom multiplier <input id="joinMultCustom" type="number" min="0.1" max="1000" step="0.5" value="1"></label>
+    <div class="grid2">
+      <label>Start date <input id="joinStart" type="date" value="2027-01-01"></label>
+      <label>Goal name (optional) <input id="joinGoal" maxlength="60" placeholder="e.g. New bike"></label>
+    </div>
+    <button id="joinBtn" class="btn big">Start saving →</button>
+    <details>
+      <summary>Already joined on another phone?</summary>
+      <p class="muted">Paste your recovery key (shown when you joined) to restore your tracker here.</p>
+      <label>Recovery key <input id="recoverKey" placeholder="Paste recovery key"></label>
+      <button id="recoverBtn" class="btn small">Restore my tracker</button>
+    </details>
+  </section>
+
+  <!-- Today + progress -->
+  <section id="meSection" class="hidden">
+    <div class="card hero">
+      <div class="muted" id="todayLine"></div>
+      <div class="heroAmt" id="todayAmt"></div>
+      <button id="markTodayBtn" class="btn big"></button>
+      <div id="paceLine" class="muted"></div>
+      <div id="catchupRow" class="hidden">
+        <button id="catchupBtn" class="btn warn"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="progressHead"><b id="savedLine"></b><span id="pctLine"></span></div>
+      <div class="bar"><div id="barFill"></div></div>
+      <div class="stats" id="statGrid"></div>
+      <div class="row wrap">
+        <button id="bonusBtn" class="btn small">＋ Add bonus saving</button>
+        <button id="copyProgressBtn" class="btn small ghost">Copy my progress</button>
+        <button id="csvBtn" class="btn small ghost">Download CSV</button>
+      </div>
+      <div id="badges"></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 All 365 days</h2>
+      <p class="muted">Tap a day to mark / unmark. Future days can be saved in advance.</p>
+      <div class="row wrap" id="gridFilters">
+        <button class="chip active" data-f="all">All</button>
+        <button class="chip" data-f="done">Saved</button>
+        <button class="chip" data-f="missed">Missed</button>
+        <button class="chip" data-f="upcoming">Upcoming</button>
+      </div>
+      <div id="dayGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Monthly breakdown</h2>
+      <div id="monthChart"></div>
+      <h2 style="margin-top:18px">📈 Growth</h2>
+      <div id="cumChart"></div>
+      <p class="muted" id="forecastLine"></p>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ My plan &amp; key</h2>
+      <div class="grid2">
+        <label>Name <input id="editName" maxlength="40"></label>
+        <label>Goal name <input id="editGoal" maxlength="60"></label>
+        <label>Plan
+          <select id="editMode"><option value="classic">Classic ₹1→₹365</option><option value="reverse">Reverse ₹365→₹1</option></select>
+        </label>
+        <label>Multiplier <input id="editMult" type="number" min="0.1" max="1000" step="0.5"></label>
+        <label>Start date <input id="editStart" type="date"></label>
+      </div>
+      <button id="savePlanBtn" class="btn small">Save plan changes</button>
+      <p class="muted">🔑 Your recovery key — save it somewhere safe. Anyone with this key can open your tracker, so don’t share it.</p>
+      <div class="linkrow"><input id="myKey" readonly><button id="copyKeyBtn" class="btn small">Copy key</button></div>
+      <div class="row wrap danger">
+        <button id="resetBtn" class="btn small dangerBtn">Reset my progress</button>
+        <button id="leaveBtn" class="btn small dangerBtn">Leave challenge (delete me)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leaderboard -->
+  <section class="card">
+    <h2>🏆 Friends leaderboard</h2>
+    <p class="muted" id="groupLine"></p>
+    <div id="leaderboard"></div>
+  </section>
+
+  <footer class="muted center">Save a little every day — Day 1 ₹1, Day 365 ₹365 = ₹66,795 🎯</footer>
+</main>
+
+<!-- Day detail / generic modal -->
+<div id="modal" class="modal hidden"><div class="modalBox">
+  <h3 id="modalTitle"></h3><div id="modalBody"></div>
+  <div class="row" id="modalActions"></div>
+</div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
