@@ -38,9 +38,13 @@ npm run test:integration
 1. Push this folder to a GitHub repo (e.g. `savings-challenge`).
 2. On [render.com](https://render.com): **New → Blueprint**, pick the repo.
    `render.yaml` creates a free Node web service (`savings-challenge`,
-   Singapore, health check `/health`) + free Postgres (`savings-db`) wired as
-   `DATABASE_URL`.
-3. Apply, wait for deploy, open the `https://savings-challenge-….onrender.com`
+   Singapore, health check `/health`). Render allows only one active free
+   database, so this app **shares the existing Tambola Postgres**: it uses its
+   own `savings_state` table, separate from Tambola's `tambola_state` table.
+3. When Render asks for `DATABASE_URL`, paste the **Internal Database URL** of
+   the existing `tambola-db` (dashboard → tambola-db → Connect). Never share
+   that URL publicly.
+4. Apply, wait for deploy, open the `https://savings-challenge-….onrender.com`
    URL, join as yourself first, then send that link to friends.
 
 ### Free-tier caveats
