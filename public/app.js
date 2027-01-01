@@ -104,8 +104,8 @@ function renderMe() {
   if (s.todayNum < 1) {
     $('todayLine').textContent = `${todayFmt} · Challenge starts ${dayDateStr(1)} — Day 1 is coming!`;
     $('todayAmt').textContent = inr(dayAmount(1));
-    $('markTodayBtn').textContent = 'Save Day 1 in advance ✓'; $('markTodayBtn').className = 'btn big';
-    $('markTodayBtn').onclick = () => markDay(1, !me.marks[1]);
+    $('markTodayBtn').textContent = '💰 Invest — choose any day'; $('markTodayBtn').className = 'btn big';
+    $('markTodayBtn').onclick = () => investPicker(1);
   } else if (s.todayNum > 365) {
     $('todayLine').textContent = `${todayFmt} · Challenge complete 🎉`;
     $('todayAmt').textContent = inr(s.saved);
@@ -114,12 +114,13 @@ function renderMe() {
     $('todayLine').textContent = `${todayFmt} · Day ${s.todayNum} of 365${me.plan.goal ? ' · 🎯 ' + me.plan.goal : ''}`;
     $('todayAmt').textContent = inr(s.todayAmount);
     if (s.todayDone) {
-      $('markTodayBtn').textContent = '✓ Done for today — one mark a day is enough';
-      $('markTodayBtn').className = 'btn big done'; $('markTodayBtn').onclick = null;
+      $('markTodayBtn').textContent = '✓ Done for today — tap to invest more';
+      $('markTodayBtn').className = 'btn big done';
+      $('markTodayBtn').onclick = () => investPicker();
     } else {
-      $('markTodayBtn').textContent = `Mark ${inr(s.todayAmount)} saved ✓ (or mark any day below)`;
+      $('markTodayBtn').textContent = '💰 Invest today — choose any amount';
       $('markTodayBtn').className = 'btn big';
-      $('markTodayBtn').onclick = () => markDay(s.todayNum, true);
+      $('markTodayBtn').onclick = () => investPicker(s.todayNum);
     }
   }
   $('paceLine').textContent = s.dueDay === 0 ? 'Plan starts soon — advance saving is allowed.'
@@ -147,6 +148,31 @@ function renderMe() {
   $('editMode').value = me.plan.mode; $('editMult').value = me.plan.multiplier; $('editStart').value = me.plan.startDate;
   $('myKey').value = token;
 }
+/* Invest picker: choose any unmarked day, or a random one. One invest a day is the target. */
+function investPicker(preselect) {
+  const unmarked = [];
+  for (let d = 1; d <= 365; d++) if (!me.marks[d]) unmarked.push(d);
+  if (!unmarked.length) return toast('All 365 days done 🎉');
+  let selected = unmarked.includes(preselect) ? preselect : unmarked[0];
+  const body = `<p class="muted">One invest a day is the target. Pick any unmarked day below, or tap Random — then pay that amount and mark it. Saved days are locked 🔒, they cannot be unmarked.</p>
+    <div class="linkrow"><button class="btn small" id="randomDayBtn">🎲 Random day</button></div>
+    <p id="investSel" style="font-size:20px;font-weight:800;color:#ffd166;margin:10px 0"></p>
+    <div id="investGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px;max-height:38vh;overflow-y:auto;padding:2px"></div>`;
+  modal('💰 Invest today', body, [
+    { label: 'Pay & mark ✓', fn: () => markDay(selected, true) },
+    { label: 'Close', cls: 'ghost' },
+  ]);
+  const grid = $('investGrid');
+  function draw() {
+    $('investSel').textContent = `Day ${selected} — pay ${inr(dayAmount(selected))}`;
+    grid.innerHTML = unmarked.map(d =>
+      `<button class="day${d === selected ? ' today' : ''}" data-d="${d}"><b>Day ${d}</b>${inr(dayAmount(d))}</button>`).join('');
+    grid.querySelectorAll('.day').forEach(el => el.onclick = () => { selected = Number(el.dataset.d); draw(); });
+    const sel = grid.querySelector('.day.today'); if (sel) sel.scrollIntoView({ block: 'center' });
+  }
+  $('randomDayBtn').onclick = () => { selected = unmarked[Math.floor(Math.random() * unmarked.length)]; draw(); };
+  draw();
+}
 function renderGrid() {
   const s = me.stats, frag = [];
   for (let d = 1; d <= 365; d++) {
@@ -170,11 +196,10 @@ $('gridFilters').addEventListener('click', e => {
 function dayModal(d) {
   const saved = !!me.marks[d];
   modal(`Day ${d} — ${inr(dayAmount(d))}`,
-    `<p class="muted">${dayDateStr(d)}${saved ? ' · ✓ saved' : ''}</p>
+    `<p class="muted">${dayDateStr(d)}${saved ? ' · ✓ saved & locked 🔒' : ''}</p>
      <label>Private note (only you see this)<input id="dayNote" maxlength="140" value="${esc(saved ? me.marks[d].note : '')}" placeholder="e.g. UPI to savings account"></label>`,
     [
-      { label: saved ? 'Save note' : 'Mark saved ✓', fn: () => markDay(d, true, $('dayNote').value) },
-      ...(saved ? [{ label: 'Unmark', cls: 'ghost', fn: () => markDay(d, false) }] : []),
+      { label: saved ? 'Save note' : `💰 Pay ${inr(dayAmount(d))} & mark ✓`, fn: () => markDay(d, true, $('dayNote').value) },
       { label: 'Close', cls: 'ghost' },
     ]);
 }

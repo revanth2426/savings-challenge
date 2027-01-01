@@ -115,10 +115,9 @@ app.post('/api/mark', rateLimit(300, 3600000), (req, res) => {
   const p = auth(req, res); if (!p) return;
   const day = Number(req.body.day);
   if (!Number.isInteger(day) || day < 1 || day > C.DAYS) return res.status(400).json({ error: 'Day must be between 1 and 365.' });
-  if (req.body.marked) {
-    const existing = p.marks[day] || {};
-    p.marks[day] = { note: clean(req.body.note != null ? req.body.note : existing.note, 140), at: existing.at || new Date().toISOString() };
-  } else delete p.marks[day];
+  if (!req.body.marked) return res.status(400).json({ error: 'Saved days are locked and cannot be unmarked.' });
+  const existing = p.marks[day] || {};
+  p.marks[day] = { note: clean(req.body.note != null ? req.body.note : existing.note, 140), at: existing.at || new Date().toISOString() };
   persist();
   res.json({ me: mePayload(p, C.todayIST()) });
 });

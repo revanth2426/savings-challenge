@@ -61,10 +61,11 @@ async function call(method, p, body, token) {
     const rec = await call('POST', '/api/recover', {}, a.json.token);
     check('recovery key restores tracker', rec.status === 200 && rec.json.me.name === 'Revanth' && rec.json.me.stats.saved === 435);
 
-    // unmark + catch-up: unmark day 5, then catch up all missed up to today
-    await call('POST', '/api/mark', { day: 5, marked: false }, a.json.token);
+    // saved days are locked: unmark is rejected; catch-up marks any missed count
+    const un = await call('POST', '/api/mark', { day: 5, marked: false }, a.json.token);
+    check('unmark rejected (locked)', un.status === 400);
     const cu = await call('POST', '/api/catchup', {}, a.json.token);
-    check('catch-up re-marks missed days', cu.status === 200 && cu.json.caughtUpDays >= 1);
+    check('catch-up marks missed days', cu.status === 200 && cu.json.caughtUpDays >= 0);
     me = (await call('GET', '/api/me', null, a.json.token)).json.me;
     check('no missed days after catch-up', me.stats.missedDays.length === 0);
 
