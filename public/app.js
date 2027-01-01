@@ -125,10 +125,11 @@ function renderMe() {
       $('markTodayBtn').onclick = () => investPicker(s.todayNum);
     }
   }
-  $('paceLine').textContent = s.dueDay === 0 ? 'Plan starts soon — advance saving is allowed.'
-    : s.paceDiff >= 0 ? `🟢 Ahead of plan by ${inr(s.paceDiff)}` : `🟠 Behind plan by ${inr(-s.paceDiff)}`;
+  $('paceLine').textContent = s.dueDay === 0 ? 'Plan starts soon — you can invest in advance.'
+    : s.todayDone ? `🟢 Today's invest is done. Total saved is ${inr(Math.abs(s.paceDiff))} ${s.paceDiff >= 0 ? 'more' : 'less'} than the day-by-day plan — no problem, one invest a day is the target.`
+    : `🟠 No invest yet today. Pick any amount above and mark it — that is enough for today.`;
   $('catchupRow').classList.toggle('hidden', s.missedDays.length === 0);
-  if (s.missedDays.length) $('catchupBtn').textContent = `Catch up ${s.missedDays.length} missed day(s) — ${inr(s.catchUpAmount)}`;
+  if (s.missedDays.length) $('catchupBtn').textContent = `You missed ${s.missedDays.length} day(s) — tap to mark ${inr(s.catchUpAmount)} and catch up`;
 
   $('savedLine').textContent = `${inr(s.saved)} saved`;
   $('pctLine').textContent = `${s.percent}% of ${inr(s.goal)}`;

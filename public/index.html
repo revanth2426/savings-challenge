@@ -6,14 +6,14 @@
 <title>365-Day Savings Challenge — Save ₹66,795 in a Year</title>
 <meta name="description" content="Save ₹1 on day 1, growing daily to ₹365 — ₹66,795 in a year. Join with friends and watch the leaderboard.">
 <meta name="theme-color" content="#0b1020">
-<link rel="stylesheet" href="styles.css?v=1798799845">
+<link rel="stylesheet" href="styles.css?v=1798799954">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
 </head>
 <body>
 <canvas id="confetti"></canvas>
 <header class="top">
   <div class="brand">💰 365-Day Savings Challenge</div>
-  <div class="tag">₹1 → ₹365 · <b>₹66,795</b> in a year</div>
+  <div class="tag">One invest a day, any amount · <b>₹66,795</b> in a year</div>
 </header>
 
 <main>
@@ -22,7 +22,7 @@
   <!-- Invite (always visible, link always included) -->
   <section class="card invite">
     <h2>📨 Invite friends</h2>
-    <p class="muted">Send this link — friends join with just their name, and everyone sees the leaderboard.</p>
+    <p class="muted">Send this link — friends join with just their name, and everyone sees the leaderboard. The first person who joined is the Admin 🛡️ and can remove members.</p>
     <div class="linkrow">
       <input id="siteLink" readonly aria-label="Challenge link">
       <button id="copyLinkBtn" class="btn small">Copy link</button>
@@ -37,7 +37,7 @@
   <!-- Join -->
   <section id="joinCard" class="card hidden">
     <h2>Join the challenge</h2>
-    <p class="muted">No account, no password. Your tracker is protected by a private key saved on this device — save your recovery key after joining so you can rejoin on a new phone.</p>
+    <p class="muted">No account, no password. <b>How it works:</b> invest once every day — pick any unmarked day amount (₹1 to ₹365), or tap Random. Finish all 365 amounts in the year to save ₹66,795. Your tracker is protected by a private key on this device — save your recovery key after joining so you can rejoin on a new phone.</p>
     <label>Your name <input id="joinName" maxlength="40" placeholder="e.g. Revanth" autocomplete="name"></label>
     <div class="grid2">
       <label>Plan
@@ -74,6 +74,7 @@
       <div class="muted" id="todayLine"></div>
       <div class="heroAmt" id="todayAmt"></div>
       <button id="markTodayBtn" class="btn big"></button>
+      <p class="muted">Target: one invest a day. Any unmarked amount counts — today's amount is only a suggestion.</p>
       <div id="paceLine" class="muted"></div>
       <div id="catchupRow" class="hidden">
         <button id="catchupBtn" class="btn warn"></button>
@@ -85,7 +86,7 @@
       <div class="bar"><div id="barFill"></div></div>
       <div class="stats" id="statGrid"></div>
       <div class="row wrap">
-        <button id="bonusBtn" class="btn small">＋ Add bonus saving</button>
+        <button id="bonusBtn" class="btn small">＋ Add extra saving (bonus)</button>
         <button id="copyProgressBtn" class="btn small ghost">Copy my progress</button>
         <button id="csvBtn" class="btn small ghost">Download CSV</button>
       </div>
@@ -94,7 +95,7 @@
 
     <div class="card">
       <h2>📅 All 365 days</h2>
-      <p class="muted">Tap a day to mark / unmark. Future days can be saved in advance.</p>
+      <p class="muted">Tap any unmarked day to invest that amount. Green days are saved and locked 🔒 — they cannot be unmarked or deleted.</p>
       <div class="row wrap" id="gridFilters">
         <button class="chip active" data-f="all">All</button>
         <button class="chip" data-f="done">Saved</button>
@@ -140,7 +141,7 @@
     <div id="leaderboard"></div>
   </section>
 
-  <footer class="muted center">Save a little every day — Day 1 ₹1, Day 365 ₹365 = ₹66,795 🎯</footer>
+  <footer class="muted center">One invest a day, any amount — finish all 365 amounts = ₹66,795 🎯</footer>
 </main>
 
 <!-- Day detail / generic modal -->
@@ -149,6 +150,6 @@
   <div class="row" id="modalActions"></div>
 </div></div>
 
-<script src="app.js?v=1798799845"></script>
+<script src="app.js?v=1798799954"></script>
 </body>
 </html>
