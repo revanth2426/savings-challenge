@@ -111,8 +111,10 @@ function renderMe() {
     $('todayAmt').textContent = inr(s.saved);
     $('markTodayBtn').textContent = '365 days done — well saved!'; $('markTodayBtn').className = 'btn big done'; $('markTodayBtn').onclick = null;
   } else {
-    $('todayLine').textContent = `${todayFmt} · Day ${s.todayNum} of 365${me.plan.goal ? ' · 🎯 ' + me.plan.goal : ''}`;
-    $('todayAmt').textContent = inr(s.todayAmount);
+    $('todayLine').textContent = s.todayDone
+      ? `${todayFmt} · ✓ Invested today${s.todayInvested ? ' ' + inr(s.todayInvested) : ''} · Day ${s.todayNum} of 365`
+      : `${todayFmt} · Day ${s.todayNum} of 365${me.plan.goal ? ' · 🎯 ' + me.plan.goal : ''}`;
+    $('todayAmt').textContent = s.todayDone ? (s.todayInvested ? inr(s.todayInvested) : '✓ Done') : inr(s.todayAmount);
     if (s.todayDone) {
       $('markTodayBtn').textContent = '✓ Done for today — tap to invest more';
       $('markTodayBtn').className = 'btn big done';
