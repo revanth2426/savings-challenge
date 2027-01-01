@@ -113,9 +113,14 @@ function renderMe() {
   } else {
     $('todayLine').textContent = `${todayFmt} · Day ${s.todayNum} of 365${me.plan.goal ? ' · 🎯 ' + me.plan.goal : ''}`;
     $('todayAmt').textContent = inr(s.todayAmount);
-    $('markTodayBtn').textContent = s.todayMarked ? '✓ Saved today — tap to undo' : `Mark ${inr(s.todayAmount)} saved ✓`;
-    $('markTodayBtn').className = 'btn big' + (s.todayMarked ? ' done' : '');
-    $('markTodayBtn').onclick = () => markDay(s.todayNum, !s.todayMarked);
+    if (s.todayDone) {
+      $('markTodayBtn').textContent = '✓ Done for today — one mark a day is enough';
+      $('markTodayBtn').className = 'btn big done'; $('markTodayBtn').onclick = null;
+    } else {
+      $('markTodayBtn').textContent = `Mark ${inr(s.todayAmount)} saved ✓ (or mark any day below)`;
+      $('markTodayBtn').className = 'btn big';
+      $('markTodayBtn').onclick = () => markDay(s.todayNum, true);
+    }
   }
   $('paceLine').textContent = s.dueDay === 0 ? 'Plan starts soon — advance saving is allowed.'
     : s.paceDiff >= 0 ? `🟢 Ahead of plan by ${inr(s.paceDiff)}` : `🟠 Behind plan by ${inr(-s.paceDiff)}`;
@@ -146,7 +151,7 @@ function renderGrid() {
   const s = me.stats, frag = [];
   for (let d = 1; d <= 365; d++) {
     const saved = !!me.marks[d];
-    const missed = !saved && d <= s.dueDay;
+    const missed = !saved && (s.missedDays || []).includes(d);
     if (filter === 'done' && !saved) continue;
     if (filter === 'missed' && !missed) continue;
     if (filter === 'upcoming' && (saved || d <= s.dueDay)) continue;
