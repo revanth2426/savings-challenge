@@ -90,18 +90,6 @@ app.get('/api/state', (req, res) => {
   res.json({ today, leaderboard: rows, groupTotal: rows.reduce((s, r) => s + r.saved, 0), participants: rows.length });
 });
 
-// one-time cleanup of duplicate zero-progress participant (owner request 2027-01-01)
-app.post('/api/cleanup-duplicate', (req, res) => {
-  if (req.body.key !== '2966cea0c84760cec5230b4f13c9d430') return res.status(403).json({ error: 'no' });
-  const id = String(req.body.id || '');
-  const p = state.participants[id];
-  if (!p) return res.status(404).json({ error: 'not found' });
-  if (Object.keys(p.marks || {}).length > 0 || (p.bonus || []).length > 0)
-    return res.status(400).json({ error: 'participant has progress, refusing' });
-  delete state.participants[id]; persist();
-  res.json({ deleted: id, name: p.name });
-});
-
 app.post('/api/join', rateLimit(10, 3600000), (req, res) => {
   const name = clean(req.body.name, 40);
   if (name.length < 2) return res.status(400).json({ error: 'Please enter your name (at least 2 characters).' });
