@@ -231,13 +231,20 @@ function renderBoard() {
     <div class="lbRow${me && r.id === me.id ? ' me' : ''}">
       <div class="rank">${r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : '#' + r.rank}</div>
       <div class="lbMain">
-        <div class="lbName">${esc(r.name)}${me && r.id === me.id ? ' (you)' : ''}${r.goalName ? ' · 🎯 ' + esc(r.goalName) : ''}</div>
+        <div class="lbName">${esc(r.name)}${me && r.id === me.id ? ' (you)' : ''}${r.isAdmin ? ' 🛡️ Admin' : ''}${r.goalName ? ' · 🎯 ' + esc(r.goalName) : ''}</div>
         <div class="lbSub">${r.daysDone}/365 days · 🔥 ${r.currentStreak} streak · ${r.mode}${r.multiplier !== 1 ? ' ' + r.multiplier + '×' : ''}</div>
         ${r.badges.map(b => `<span class="badge">${esc(b)}</span>`).join('')}
         <div class="miniBar"><div style="width:${r.percent}%"></div></div>
       </div>
-      <div class="lbAmt"><b>${inr(r.saved)}</b><div class="lbSub">${r.percent}%</div></div>
+      <div class="lbAmt"><b>${inr(r.saved)}</b><div class="lbSub">${r.percent}%</div>
+      ${me && me.isAdmin && r.id !== me.id ? `<button class="btn small dangerBtn" data-remove="${r.id}" data-name="${esc(r.name)}">Remove</button>` : ''}</div>
     </div>`).join('');
+  $('leaderboard').querySelectorAll('[data-remove]').forEach(b => b.onclick = () =>
+    modal('Remove member?', `<p class="muted">Remove <b>${esc(b.dataset.name)}</b> from the challenge? Their tracker and progress will be deleted for everyone. This cannot be undone.</p>`,
+      [{ label: 'Yes, remove', cls: 'dangerBtn', fn: async () => {
+          try { await api('POST', '/api/admin/remove', { id: b.dataset.remove }); loadBoard(); toast(b.dataset.name + ' removed'); }
+          catch (e) { toast(e.message); } } },
+       { label: 'Cancel', cls: 'ghost' }]));
 }
 function renderAll() { renderMe(); renderBoard(); }
 

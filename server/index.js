@@ -50,10 +50,17 @@ function rateLimit(max, windowMs) {
 }
 setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.some(t => now - t < 3600000)) hits.delete(k); }, 600000).unref();
 
+function ensureAdmin() {
+  const ps = Object.values(state.participants);
+  if (ps.length && !ps.some(x => x.isAdmin)) {
+    ps.sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))[0].isAdmin = true;
+    persist();
+  }
+}
 function publicRow(p, today) {
   const s = C.computeStats(p, today);
   return {
-    id: p.id, name: p.name, mode: p.plan.mode, multiplier: p.plan.multiplier,
+    id: p.id, name: p.name, isAdmin: !!p.isAdmin, mode: p.plan.mode, multiplier: p.plan.multiplier,
     goalName: p.plan.goal, saved: s.saved, goal: s.goal, percent: s.percent,
     daysDone: s.daysDone, currentStreak: s.currentStreak, bestStreak: s.bestStreak,
     last7Done: s.last7Done, last7Saved: s.last7Saved,
@@ -76,7 +83,7 @@ function mePayload(p, today) {
   const s = C.computeStats(p, today);
   const { cumulative, ...stats } = s;
   return {
-    id: p.id, name: p.name, plan: p.plan, marks: p.marks, bonus: p.bonus,
+    id: p.id, name: p.name, isAdmin: !!p.isAdmin, plan: p.plan, marks: p.marks, bonus: p.bonus,
     stats, cumulative: cumulative.filter((_, i) => i % 5 === 0 || i === C.DAYS - 1),
   };
 }
@@ -85,6 +92,7 @@ function mePayload(p, today) {
 app.get('/health', (req, res) => res.json({ ok: true, participants: Object.keys(state.participants).length }));
 
 app.get('/api/state', (req, res) => {
+  ensureAdmin();
   const today = C.todayIST();
   const rows = leaderboard(today);
   res.json({ today, leaderboard: rows, groupTotal: rows.reduce((s, r) => s + r.saved, 0), participants: rows.length });
@@ -96,9 +104,20 @@ app.post('/api/join', rateLimit(10, 3600000), (req, res) => {
   const plan = validPlan(req.body, { mode: 'classic', multiplier: 1, startDate: '2027-01-01', goal: '' });
   if (!plan) return res.status(400).json({ error: 'Check your plan settings and try again.' });
   const token = newToken();
-  const p = { id: newId(), name, tokenHash: hashToken(token), plan, marks: {}, bonus: [], createdAt: new Date().toISOString() };
+  const p = { id: newId(), name, tokenHash: hashToken(token), plan, marks: {}, bonus: [], createdAt: new Date().toISOString(), isAdmin: Object.keys(state.participants).length === 0 };
   state.participants[p.id] = p; persist();
   res.json({ token, me: mePayload(p, C.todayIST()) });
+});
+
+app.post('/api/admin/remove', rateLimit(30, 3600000), (req, res) => {
+  ensureAdmin();
+  const p = auth(req, res); if (!p) return;
+  if (!p.isAdmin) return res.status(403).json({ error: 'Only the admin can remove members.' });
+  const target = state.participants[String(req.body.id || '')];
+  if (!target) return res.status(404).json({ error: 'Member not found.' });
+  if (target.id === p.id) return res.status(400).json({ error: 'Admin cannot remove themselves here. Use Leave challenge instead.' });
+  delete state.participants[target.id]; persist();
+  res.json({ removed: target.id, name: target.name });
 });
 
 app.post('/api/recover', rateLimit(20, 3600000), (req, res) => {
